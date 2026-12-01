@@ -15,6 +15,8 @@ knitr::opts_chunk$set(echo = TRUE)
 library(sf)
 library(tidyverse)
 library(tmap)
+library(lmtest)
+library(car)
 ```
 
 **Overview:**
@@ -53,69 +55,207 @@ We will start by exploring the distribution of our variables.
 **Question 1** _Create histograms for LST, NDVI, impervious surface, tree cover, precipitation, slope, and elevation. Based on these graphs, assess the normality of these variables._
 
 ```{r}
-#Code goes here.
+hist(lab6_data$lst_c)
+hist(lab6_data$ndvi)
+hist(lab6_data$impervious_pct) 
+hist(lab6_data$tree_cover_pct) 
+hist(lab6_data$prism_ppt_mm)  
+hist(lab6_data$slope)
+hist(lab6_data$elevation)
 ```
 
 {Your assessment of the variables' normality goes here.}
 
+LST appears normal. 
+NDVI appears slightly right-skewed.
+Impervious appears left-skewed with a major outlier of zero. 
+Tree cover % is very strongly right skewed. 
+Precipitation is very strongly right skewed with a major outlier of zero.
+Slope is strongly right skewed. 
+Elevation is right skewed, with a small number of negative values. 
+
+
 **Question 2** _Use tmap to map these same variables using "fisher" as the classification method/style. For an extra challenge, use `tmap_arrange` to plot all maps in a single figure._
 
 ```{r}
+
+lst <- tm_shape(lab6_data) +
+  tm_dots("lst_c",
+          fill.scale = tm_scale_intervals(style = "fisher"),
+          fill.legend=tm_legend(title="LST (°C)"))
+
+ndvi <- tm_shape(lab6_data) +
+  tm_dots("ndvi",
+          fill.scale = tm_scale_intervals(style = "fisher"),
+          fill.legend=tm_legend(title="NDVI"))
+
+impervious <- tm_shape(lab6_data) +
+  tm_dots("impervious_pct",
+          fill.scale = tm_scale_intervals(style = "fisher"),
+          fill.legend=tm_legend(title="Impervious %"))
+
+trees <- tm_shape(lab6_data) +
+  tm_dots("tree_cover_pct",
+          fill.scale = tm_scale_intervals(style = "fisher"),
+          fill.legend=tm_legend(title="Tree Cover %"))
+
+precip <- tm_shape(lab6_data) +
+  tm_dots("prism_ppt_mm",
+          fill.scale = tm_scale_intervals(style = "fisher"),
+          fill.legend=tm_legend(title="Precip (mm)"))
+
+slope <- tm_shape(lab6_data) +
+  tm_dots("slope",
+          fill.scale = tm_scale_intervals(style = "fisher"),
+          fill.legend=tm_legend(title="Slope (°)"))
+
+elevation <- tm_shape(lab6_data) +
+  tm_dots("elevation",
+          fill.scale = tm_scale_intervals(style = "fisher"),
+          fill.legend=tm_legend(title="Elevation (m)"))
+
+tmap_arrange(lst, ndvi, impervious, trees, precip, slope, elevation)
 
 ```
 
 
 **Question 3** _Based on the maps from question 2, summarise major patterns you see in the spatial distribution of these data from any of your variables of interest. How do they appear to be associated with the LST variable?_
 
-{Your response here.}
+Temperature broadly decreases as we move north as well as closer to the Pacific coast. It looks to be inversely associated with NDVI and tree cover %, which is at a maximum in the coastal NW. Colder areas also look to get more precipitation.
 
 **Question 4** _Create univariate models for each of the variables listed in question 1, with LST as the dependent variable. Print the summary of each model. Write a summary of those results that indicates the direction, magnitude, and significance for each model coefficient._
 
 ```{r}
 
+ndvi_model<-lm(lst_c~ndvi, data=lab6_data) 
+summary(ndvi_model)
+
+imp_model<-lm(lst_c~impervious_pct, data=lab6_data) 
+summary(imp_model)
+
+tree_model<-lm(lst_c~tree_cover_pct, data=lab6_data) 
+summary(tree_model)
+
+ppt_model<-lm(lst_c~prism_ppt_mm, data=lab6_data) 
+summary(ppt_model)
+
+slp_model<-lm(lst_c~slope, data=lab6_data) 
+summary(slp_model)
+
+elv_model<-lm(lst_c~elevation, data=lab6_data) 
+summary(elv_model)
+
 ```
 
-{Discussion here}
+NDVI has a significant (at 0.001 per ***) negative relationship with LST; the coefficient is -25 which means that for every unit of NDVI that we go up, we decrease 25 degrees. NDVI explains 47.76% of the LST variance. 
+
+Impervious surface was able to find a significant (***) positive relationship with LST, albeit very small (0.05, increase of 1% imperviousness = 0.05 increase in LST). Imperviousity only explains 4.84% of LST variance with this model.
+
+Tree cover % explains 58.69% of LST variance, the best so far. You can see it in the maps as well. It is a significant (***) negative relationship, where with each increase in 1% tree cover, we decrease 0.37 degrees. 
+
+Precipitation has a significant (***) negative relationship with LST, where with each increase of 1mm precip, LST decreases 0.14 degrees. Precipitation variance explains 29.52% of LST variance. 
+
+Slope has a significant (***) negative relationship with LST, where with each increase of 1 degree slope, LST decreases 0.56 degrees. Slope explains 12.06% of LST variance.
+
+Elevation has the worst model fit with LST with a 1.7% r^2. It is a significant (***) positive relationship, where an increase of 1m of elevation will increase LST by 3.035e-03 degrees.
 
 **Question 5** _Create a multivariate regression model with the variables of interest, choosing EITHER NDVI or tree cover (but not both), since both measure vegetation. You may also choose to leave out any variables that were insignificant in Q4. Use the univariate models as your guide. Print the summary of the model._
 
 ```{r}
-#Code goes here
+bigmodel<-lm(lst_c~ndvi+impervious_pct+prism_ppt_mm+slope+elevation,data=lab6_data)
+summary(bigmodel)
+
+#tab_model(bigmodel)
+
 ```
 
 **Question 6** _Summarize the results of the multivariate model. What are the direction, magnitude, and significance of each coefficient? How did it change from the univariate models you created in Q4 (if at all)? What do the R2 and F-statistic values tell you about overall model fit?_
 
-{Response goes here}
+(with tree cover) Every variable has a negative relationship with LST except for elevation, which has a slight positive (0.01). Precipitation is no longer a significant predictor (p=0.099) and shows no relationship (0.00) with the confidence interval indicating a possibility of a tiny negative relationship (-0.01-0.00). For the magnitudes of the negative relationships, tree cover remains -0.37 from the univariate, imperviosity decreased slightly to -0.02, precipitation decreased to zero, slope decreased from -0.56 degrees per meter to -0.22, and elevation remained tiny. The overall model fit is 65.3% which is higher than any of the univariates. 
+
+It is of note that the model differs based on the usage of tree cover vs NDVI. Using NDVI instead will retain the significance of precipitation and reduces the relationship with elevation to zero. The model fit is 61% (vs 65% above), so tree cover % is a better addition to the model.
 
 **Question 7** _Use a histogram and a map to assess the normality of residuals and any spatial autocorrelation. Summarise any notable patterns that you see._
 
 ```{r}
-#Code goes here
+lab6_data$ndvi_residuals <- residuals(ndvi_model)
+lab6_data$elv_residuals <- residuals(elv_model)
+lab6_data$slp_residuals <- residuals(slp_model)
+lab6_data$tree_residuals <- residuals(tree_model)
+lab6_data$ppt_residuals <- residuals(ppt_model)
+lab6_data$imp_residuals <- residuals(imp_model)
+lab6_data$big_residuals <- residuals(bigmodel)
+
+hist(residuals(ndvi_model))
+ndvi_r <- tm_shape(lab6_data) +
+  tm_dots("ndvi_residuals",
+          fill.legend = tm_legend(title = "NDVI Residuals"))
+     
+hist(residuals(elv_model))
+elv_r <- tm_shape(lab6_data) +
+  tm_dots("elv_residuals",
+          fill.legend = tm_legend(title = "Elevation Residuals"))
+
+hist(residuals(slp_model))
+slp_r <- tm_shape(lab6_data) +
+  tm_dots("slp_residuals",
+          fill.legend = tm_legend(title = "Slope Residuals"))
+
+hist(residuals(tree_model))
+tree_r <- tm_shape(lab6_data) +
+  tm_dots("tree_residuals",
+          fill.legend = tm_legend(title = "Tree Cover Residuals"))
+
+hist(residuals(ppt_model))
+ppt_r <- tm_shape(lab6_data) +
+  tm_dots("ppt_residuals",
+          fill.legend = tm_legend(title = "Precip Residuals"))
+
+hist(residuals(imp_model))
+imp_r <- tm_shape(lab6_data) +
+  tm_dots("imp_residuals",
+          fill.legend = tm_legend(title = "Imperviosity Residuals"))
+
+hist(residuals(bigmodel))
+big_r <- tm_shape(lab6_data) +
+  tm_dots("big_residuals",
+          fill.legend = tm_legend(title = "Multivariate Residuals"))
+
+tmap_arrange(ndvi_r, elv_r, slp_r, ppt_r, tree_r, imp_r, big_r)
 ```
 
-{Summary goes here}
+
+NDVI: Normal histogram. Negative residuals along the Pacific coast, positive ones further inland 
+Elevation: Normalish histogram, slightly left (negative) skewed. Negative residuals along the coast but extra prominent up north. Positive residuals in Death Valley, negative in the Sierras.  
+Slope: Normal histogram, extremely similar spatial pattern to NDVI but with slighly higher magnitudes. 
+Trees: Normal histogram. Negative residuals along the coast and in Washington. Magnitudes remain low aside from a few high magnitude outliers - negative in north Washington, positive in Death Valley. 
+Precip: Normal histogram, Magnitude of residuals is large. Negatives along the coast and in the Sierras, positive in the southeast and Death Valley. 
+Impervious: Normal, spatial pattern mirrors elevation and slope maps. 
+Multivariate model: Normal histogram, spatially, very low magnitudes of residuals everywhere. Largest negatives (same as above) in northern Washignton, positive in SE California and Death Valley. 
 
 **Question 8** _Assess any issues with multicollinearity or heteroskedastity in this model using the techniques shown in class. Run the appropriate tests and explain what their results show you._
 
 ```{r}
-#Code goes here
+vif(bigmodel)
+
+bptest(bigmodel)
 ```
 
-{Interpretation goes here}
+Low multicollinearity, >1 so its not zero but still good. VIF < 5 is good. Indicates how much of the variance is due to the correlation between the predictors, which is not much. NDVI had the highest value which means it has the most correlation with the other predictors. 
+
+Highly heteroskedastic, variance isn't constant. Statistically significant (p<0.001), reject the null of constant variance. 
 
 **Question 9** _How would you summarise the results of this model in a sentence or two? In addition, looking at the full model and your diagnostics, do you feel this is a model that provides meaningful results? Explain your answer. As part of your answer, consider that NDVI (or tree cover), impervious surface, and LST are all derived from satellite data, and that neighboring tracts tend to have similar values. How might each of these affect how you interpret the model?_
 
-{Discussion here.}
-
+The multivariate model has a better overall fit than any single predictor with a 65% fit. All predictors have negative relationships with LST indicating that they tend to decrease as temperature increases. I would think that all of the satellite derived variables would be highly correlated with each other, but this doesn't show in the multicollinearity so it probably isn't too much of an issue. High variance and heteroskedasticity, though, indicate that substantial variability remains. Neighbors with similar values also introduces spatial autocorrelation. However, I would say that the model is useful for predicting LST due to the normality of all of the residuals and low multicollinearity, despite potential for overfitting/autocorrelation. 
 
 **Disclosure of assistance:** _Besides class materials, what other sources of assistance did you use while completing this lab? These can include input from classmates, relevant material identified through web searches (e.g., Stack Overflow), or assistance from ChatGPT or other AI tools. How did these sources support your own learning in completing this lab?_
 
-{Response here.}
+I had ChatGPT help with interpreting the heteroskedastic results. It was helpful but I still feel like I don't understand that concept very well. I need to read some papers that use it to get a better understanding of what it means for the model's viability. 
 
 **Lab reflection:** _How do you feel about the work you did on this lab? Was it easy, moderate, or hard? What were the biggest things you learned by completing it?_
 
-{Discussion here.}
-
+It was easier as most of the code was already written, just had to interpret the results! I learned about how relationship strength can change, and become significant or insignificant, by adding predictors to the model. I also learned that it takes forever to draw census tract polygons.
 
 **Challenge question**
 
