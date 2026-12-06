@@ -121,7 +121,7 @@ tmap_arrange(lst, ndvi, impervious, trees, precip, slope, elevation)
 
 **Question 3** _Based on the maps from question 2, summarise major patterns you see in the spatial distribution of these data from any of your variables of interest. How do they appear to be associated with the LST variable?_
 
-Temperature broadly decreases as we move north as well as closer to the Pacific coast. It looks to be inversely associated with NDVI and tree cover %, which is at a maximum in the coastal NW. Colder areas also look to get more precipitation.
+Temperature broadly decreases as we move north as well as closer to the Pacific coast. It's cold in the mountains and very warm in the desert southeast. It looks to be inversely associated with NDVI and tree cover %, which is at a maximum in the coastal NW, indicating higher tree cover with colder temperatures.You can see the desert based on the negative NDVI values. Colder areas also look to get more precipitation, you can see where the atmospheric river pounds the coast, but there's a sharp cutoff when you move south of the bay area. Very dry down there as well as inland PNW. Elevation and slope I am interested to see the relationship with temperature, as California has weird topography. There is an almost inverse relationship between those and temperature. 
 
 **Question 4** _Create univariate models for each of the variables listed in question 1, with LST as the dependent variable. Print the summary of each model. Write a summary of those results that indicates the direction, magnitude, and significance for each model coefficient._
 
@@ -159,13 +159,16 @@ Slope has a significant (***) negative relationship with LST, where with each in
 
 Elevation has the worst model fit with LST with a 1.7% r^2. It is a significant (***) positive relationship, where an increase of 1m of elevation will increase LST by 3.035e-03 degrees.
 
+Overall, tree cover has the highest relationship and it's interesting that it's so much higher than NDVI. It's not very useful to predict using elevation, slope, or imperviousness by themselves. Precipitation is meh, but either of the tree cover variables will be your best bet to predict if using just one variable. 
+
 **Question 5** _Create a multivariate regression model with the variables of interest, choosing EITHER NDVI or tree cover (but not both), since both measure vegetation. You may also choose to leave out any variables that were insignificant in Q4. Use the univariate models as your guide. Print the summary of the model._
 
 ```{r}
-bigmodel<-lm(lst_c~ndvi+impervious_pct+prism_ppt_mm+slope+elevation,data=lab6_data)
+bigmodel<-lm(lst_c~tree_cover_pct+impervious_pct+prism_ppt_mm+slope+elevation,data=lab6_data)
 summary(bigmodel)
 
-#tab_model(bigmodel)
+library(sjPlot)
+tab_model(bigmodel)
 
 ```
 
