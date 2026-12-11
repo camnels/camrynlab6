@@ -203,9 +203,16 @@ your variables of interest. How do they appear to be associated with the
 LST variable?*
 
 Temperature broadly decreases as we move north as well as closer to the
-Pacific coast. It looks to be inversely associated with NDVI and tree
-cover %, which is at a maximum in the coastal NW. Colder areas also look
-to get more precipitation.
+Pacific coast. It’s cold in the mountains and very warm in the desert
+southeast. It looks to be inversely associated with NDVI and tree cover
+%, which is at a maximum in the coastal NW, indicating higher tree cover
+with colder temperatures.You can see the desert based on the negative
+NDVI values. Colder areas also look to get more precipitation, you can
+see where the atmospheric river pounds the coast, but there’s a sharp
+cutoff when you move south of the bay area. Very dry down there as well
+as inland PNW. Elevation and slope I am interested to see the
+relationship with temperature, as California has weird topography. There
+is an almost inverse relationship between those and temperature.
 
 **Question 4** *Create univariate models for each of the variables
 listed in question 1, with LST as the dependent variable. Print the
@@ -383,6 +390,12 @@ Elevation has the worst model fit with LST with a 1.7% r^2. It is a
 significant (\*\*\*) positive relationship, where an increase of 1m of
 elevation will increase LST by 3.035e-03 degrees.
 
+Overall, tree cover has the highest relationship and it’s interesting
+that it’s so much higher than NDVI. It’s not very useful to predict
+using elevation, slope, or imperviousness by themselves. Precipitation
+is meh, but either of the tree cover variables will be your best bet to
+predict if using just one variable.
+
 **Question 5** *Create a multivariate regression model with the
 variables of interest, choosing EITHER NDVI or tree cover (but not
 both), since both measure vegetation. You may also choose to leave out
@@ -390,37 +403,262 @@ any variables that were insignificant in Q4. Use the univariate models
 as your guide. Print the summary of the model.*
 
 ``` r
-bigmodel<-lm(lst_c~ndvi+impervious_pct+prism_ppt_mm+slope+elevation,data=lab6_data)
+bigmodel<-lm(lst_c~tree_cover_pct+impervious_pct+prism_ppt_mm+slope+elevation,data=lab6_data)
 summary(bigmodel)
 ```
 
     ## 
     ## Call:
-    ## lm(formula = lst_c ~ ndvi + impervious_pct + prism_ppt_mm + slope + 
-    ##     elevation, data = lab6_data)
+    ## lm(formula = lst_c ~ tree_cover_pct + impervious_pct + prism_ppt_mm + 
+    ##     slope + elevation, data = lab6_data)
     ## 
     ## Residuals:
     ##      Min       1Q   Median       3Q      Max 
-    ## -26.6163  -2.1761   0.1061   2.2683  17.6186 
+    ## -31.2911  -2.0494   0.0531   2.0254  17.7059 
     ## 
     ## Coefficients:
     ##                  Estimate Std. Error t value Pr(>|t|)    
-    ## (Intercept)     5.595e+01  1.959e-01  285.65   <2e-16 ***
-    ## ndvi           -2.485e+01  3.428e-01  -72.50   <2e-16 ***
-    ## impervious_pct -6.315e-02  2.038e-03  -30.98   <2e-16 ***
-    ## prism_ppt_mm   -3.558e-02  2.080e-03  -17.10   <2e-16 ***
-    ## slope          -4.219e-01  1.034e-02  -40.80   <2e-16 ***
-    ## elevation       4.215e-03  1.517e-04   27.79   <2e-16 ***
+    ## (Intercept)    48.2184271  0.1186240 406.481   <2e-16 ***
+    ## tree_cover_pct -0.3714310  0.0043268 -85.845   <2e-16 ***
+    ## impervious_pct -0.0181026  0.0016392 -11.044   <2e-16 ***
+    ## prism_ppt_mm   -0.0035077  0.0021240  -1.651   0.0987 .  
+    ## slope          -0.2232057  0.0102784 -21.716   <2e-16 ***
+    ## elevation       0.0054605  0.0001398  39.067   <2e-16 ***
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
     ## 
-    ## Residual standard error: 3.941 on 11831 degrees of freedom
-    ## Multiple R-squared:  0.6099, Adjusted R-squared:  0.6098 
-    ## F-statistic:  3700 on 5 and 11831 DF,  p-value: < 2.2e-16
+    ## Residual standard error: 3.718 on 11831 degrees of freedom
+    ## Multiple R-squared:  0.6528, Adjusted R-squared:  0.6527 
+    ## F-statistic:  4450 on 5 and 11831 DF,  p-value: < 2.2e-16
 
 ``` r
-#tab_model(bigmodel)
+library(sjPlot)
 ```
+
+    ## 
+    ## Attaching package: 'sjPlot'
+
+    ## The following object is masked from 'package:ggplot2':
+    ## 
+    ##     set_theme
+
+``` r
+tab_model(bigmodel)
+```
+
+<table style="border-collapse:collapse; border:none;">
+
+<tr>
+
+<th style="border-top: double; text-align:center; font-style:normal; font-weight:bold; padding:0.2cm;  text-align:left; ">
+
+ 
+</th>
+
+<th colspan="3" style="border-top: double; text-align:center; font-style:normal; font-weight:bold; padding:0.2cm; ">
+
+Dependent variable
+</th>
+
+</tr>
+
+<tr>
+
+<td style=" text-align:center; border-bottom:1px solid; font-style:italic; font-weight:normal;  text-align:left; ">
+
+Predictors
+</td>
+
+<td style=" text-align:center; border-bottom:1px solid; font-style:italic; font-weight:normal;  ">
+
+Estimates
+</td>
+
+<td style=" text-align:center; border-bottom:1px solid; font-style:italic; font-weight:normal;  ">
+
+CI
+</td>
+
+<td style=" text-align:center; border-bottom:1px solid; font-style:italic; font-weight:normal;  ">
+
+p
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; ">
+
+(Intercept)
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+48.22
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+47.99 – 48.45
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+<strong>\<0.001</strong>
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; ">
+
+tree cover pct
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.37
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.38 – -0.36
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+<strong>\<0.001</strong>
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; ">
+
+impervious pct
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.02
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.02 – -0.01
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+<strong>\<0.001</strong>
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; ">
+
+prism ppt mm
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.00
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.01 – 0.00
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+0.099
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; ">
+
+slope
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.22
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+-0.24 – -0.20
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+<strong>\<0.001</strong>
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; ">
+
+elevation
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+0.01
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+0.01 – 0.01
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:center;  ">
+
+<strong>\<0.001</strong>
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; padding-top:0.1cm; padding-bottom:0.1cm; border-top:1px solid;">
+
+Observations
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; padding-top:0.1cm; padding-bottom:0.1cm; text-align:left; border-top:1px solid;" colspan="3">
+
+11837
+</td>
+
+</tr>
+
+<tr>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; text-align:left; padding-top:0.1cm; padding-bottom:0.1cm;">
+
+R<sup>2</sup> / R<sup>2</sup> adjusted
+</td>
+
+<td style=" padding:0.2cm; text-align:left; vertical-align:top; padding-top:0.1cm; padding-bottom:0.1cm; text-align:left;" colspan="3">
+
+0.653 / 0.653
+</td>
+
+</tr>
+
+</table>
 
 **Question 6** *Summarize the results of the multivariate model. What
 are the direction, magnitude, and significance of each coefficient? How
@@ -578,8 +816,8 @@ the appropriate tests and explain what their results show you.*
 vif(bigmodel)
 ```
 
-    ##           ndvi impervious_pct   prism_ppt_mm          slope      elevation 
-    ##       2.720773       2.135958       1.744933       1.324816       1.345852
+    ## tree_cover_pct impervious_pct   prism_ppt_mm          slope      elevation 
+    ##       2.639726       1.552308       2.043566       1.470900       1.284603
 
 ``` r
 bptest(bigmodel)
@@ -589,7 +827,7 @@ bptest(bigmodel)
     ##  studentized Breusch-Pagan test
     ## 
     ## data:  bigmodel
-    ## BP = 244.91, df = 5, p-value < 2.2e-16
+    ## BP = 644.36, df = 5, p-value < 2.2e-16
 
 Low multicollinearity, \>1 so its not zero but still good. VIF \< 5 is
 good. Indicates how much of the variance is due to the correlation
